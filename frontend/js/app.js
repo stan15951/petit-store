@@ -11,8 +11,8 @@ const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
 
 createApp({
   setup() {
-    // URL base de la API REST del backend
-    const API_URL = 'http://localhost:3000/api';
+    // URL base relativa de la API REST (permite despliegue en localhost, Docker o nube)
+    const API_URL = '/api';
 
     // Número de WhatsApp de la tienda: código de Perú (51) + número.
     // Este valor (solo dígitos) se usa para armar los enlaces wa.me.
@@ -190,7 +190,7 @@ createApp({
         descuento: 8,
         dimensiones: { alto: "30", ancho: "30", profundidad: "15" },
         imagen: "img/corona-rosa.jpeg",
-        stock: 0
+        stock: 3
       },
       {
         id: 13,
@@ -212,14 +212,33 @@ createApp({
       );
     };
 
+    // Cliente HTTP resiliente con Timeout + Retry antes de activar datosFallback (RNF-03)
+    const fetchConReintento = async (url, { timeoutMs = 2500, reintentos = 2 } = {}) => {
+      let ultimoError;
+      for (let intento = 0; intento <= reintentos; intento++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('Respuesta no válida del servidor');
+          return res;
+        } catch (err) {
+          clearTimeout(timer);
+          ultimoError = err;
+          if (intento < reintentos) {
+            await new Promise((resolve) => setTimeout(resolve, 200 * (intento + 1)));
+          }
+        }
+      }
+      throw ultimoError;
+    };
+
     // Cargar datos desde el Backend (con respaldo local silencioso)
     const cargarDatos = async () => {
       cargando.value = true;
       try {
-        // Petición al backend
-        const res = await fetch(`${API_URL}/peluches`);
-        if (!res.ok) throw new Error('Respuesta no válida del servidor');
-
+        const res = await fetchConReintento(`${API_URL}/peluches`);
         const json = await res.json();
         peluches.value = json.data;
         actualizarSecciones();
@@ -265,16 +284,21 @@ createApp({
     // ---- Carrito de compras ----
 
     const agregarAlCarrito = (producto) => {
+      if (!producto || producto.stock <= 0 || producto.precio <= 0) return;
       const itemExistente = carrito.value.find(item => item.id === producto.id);
       if (itemExistente) {
-        itemExistente.cantidad++;
+        if (itemExistente.cantidad < producto.stock) {
+          itemExistente.cantidad++;
+        }
       } else {
         carrito.value.push({ ...producto, cantidad: 1 });
       }
     };
 
     const aumentarCantidad = (item) => {
-      item.cantidad++;
+      if (item.cantidad < item.stock) {
+        item.cantidad++;
+      }
     };
 
     const disminuirCantidad = (item) => {
@@ -309,9 +333,24 @@ createApp({
       carritoAbierto.value = false;
     };
 
-    // Arma el enlace de WhatsApp con el detalle del pedido
+    // Registra el pedido en el backend (si está disponible) y abre WhatsApp
     const finalizarCompraWhatsApp = () => {
       if (carrito.value.length === 0) return;
+
+      const payloadPedido = {
+        clienteNombre: 'Cliente Web',
+        items: carrito.value.map(item => ({
+          pelucheId: item.id,
+          cantidad: item.cantidad
+        }))
+      };
+
+      fetch(`${API_URL}/pedidos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payloadPedido),
+        keepalive: true
+      }).catch(() => {});
 
       // Cada línea solo lleva el precio unitario; el total general va una sola vez al final
       const lineasDetalle = carrito.value.map(item =>
