@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const jwt = require('jsonwebtoken');
 const { authenticateJwt, requireRole, getJwtSecret } = require('../middlewares/authMiddleware');
 const {
@@ -12,6 +13,31 @@ const { withSpan } = require('../../infrastructure/observability/telemetry');
 
 function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) {
   const router = express.Router();
+
+  // Rate limiting explícito sobre rutas API y rutas protegidas (Sem. 10 / CodeQL)
+  const apiLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: process.env.NODE_ENV === 'test' ? 10000 : (Number(process.env.RATE_LIMIT_MAX) || 120),
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      code: 'RATE_LIMIT_EXCEEDED',
+      message: 'Demasiadas solicitudes. Intenta nuevamente en un minuto.'
+    }
+  });
+
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: process.env.NODE_ENV === 'test' ? 1000 : 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      code: 'RATE_LIMIT_EXCEEDED',
+      message: 'Demasiados intentos de acceso. Intenta más tarde.'
+    }
+  });
 
   // ---- Health Checks (Observabilidad Sem. 12) ----
   router.get('/health', (_req, res) => {
@@ -43,7 +69,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
   });
 
   // ---- Autenticación JWT (Sem. 9) ----
-  router.post('/api/auth/login', validateBody(loginSchema), (req, res, next) => {
+  router.post('/api/auth/login', authLimiter, validateBody(loginSchema), (req, res, next) => {
     const adminUser = process.env.ADMIN_USER || 'admin';
     const adminPass = process.env.ADMIN_PASS || 'kusi2026';
 
@@ -66,7 +92,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
   });
 
   // ---- Catálogo (Público lectura + Admin escritura) ----
-  router.get('/api/peluches', async (req, res, next) => {
+  router.get('/api/peluches', apiLimiter, async (req, res, next) => {
     try {
       const { categoria, conDescuento } = req.query;
       const data = await withSpan('Catalogo.ListarPeluches', { categoria: categoria || 'todas' }, () =>
@@ -78,7 +104,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
     }
   });
 
-  router.get('/api/peluches/:id', async (req, res, next) => {
+  router.get('/api/peluches/:id', apiLimiter, async (req, res, next) => {
     try {
       const data = await withSpan('Catalogo.ObtenerPorId', { id: req.params.id }, () =>
         catalogoFacade.obtenerPeluchePorId(req.params.id)
@@ -91,6 +117,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
 
   router.post(
     '/api/peluches',
+    apiLimiter,
     authenticateJwt,
     requireRole('admin'),
     validateBody(pelucheCreateSchema),
@@ -106,7 +133,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
     }
   );
 
-  router.get('/api/categorias', async (_req, res, next) => {
+  router.get('/api/categorias', apiLimiter, async (_req, res, next) => {
     try {
       const data = await catalogoFacade.listarCategorias();
       res.json({ success: true, data });
@@ -116,7 +143,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
   });
 
   // ---- Pedidos + Eventos asíncronos (Sem. 11) ----
-  router.post('/api/pedidos', validateBody(pedidoCreateSchema), async (req, res, next) => {
+  router.post('/api/pedidos', apiLimiter, validateBody(pedidoCreateSchema), async (req, res, next) => {
     try {
       const pedido = await withSpan('Pedidos.RegistrarPedido', { itemsCount: req.body.items.length }, () =>
         catalogoFacade.registrarPedido(req.body)
@@ -127,7 +154,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
     }
   });
 
-  router.get('/api/pedidos', authenticateJwt, requireRole('admin'), async (_req, res, next) => {
+  router.get('/api/pedidos', apiLimiter, authenticateJwt, requireRole('admin'), async (_req, res, next) => {
     try {
       const data = await catalogoFacade.listarPedidos();
       res.json({ success: true, total: data.length, data });

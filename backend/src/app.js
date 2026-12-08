@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
 const path = require('path');
 const swaggerUi = require('swagger-ui-express');
 
@@ -15,38 +14,46 @@ function createApp(overrides = {}) {
   const app = express();
   const container = buildContainer(overrides);
 
-  // Seguridad HTTP OWASP (CSP desactivada para permitir Vue 3 CDN y Google Fonts en frontend)
-  app.use(helmet({ contentSecurityPolicy: false }));
+  // Seguridad HTTP OWASP con Content-Security-Policy explícita (compatible con Vue 3 CDN y Google Fonts)
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", 'https://unpkg.com', "'unsafe-eval'", "'unsafe-inline'"],
+          styleSrc: ["'self'", 'https://fonts.googleapis.com', "'unsafe-inline'"],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          imgSrc: ["'self'", 'data:', 'https:'],
+          connectSrc: ["'self'"]
+        }
+      }
+    })
+  );
 
-  // CORS controlado por variable de entorno en producción
+  // CORS restringido explícitamente a orígenes permitidos
   const allowedOrigins = process.env.ALLOWED_ORIGINS
-    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
-    : true;
-  app.use(cors({ origin: allowedOrigins }));
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    : ['http://localhost:3000', 'http://127.0.0.1:3000'];
+
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error('Origen no permitido por política CORS'));
+      }
+    })
+  );
 
   app.use(express.json({ limit: '100kb' }));
   app.use(correlationMiddleware);
-
-  // Rate Limiting para proteger la API contra abuso (Sem. 10)
-  if (process.env.NODE_ENV !== 'test') {
-    app.use('/api', rateLimit({
-      windowMs: 60 * 1000,
-      max: Number(process.env.RATE_LIMIT_MAX) || 120,
-      standardHeaders: true,
-      legacyHeaders: false,
-      message: {
-        success: false,
-        code: 'RATE_LIMIT_EXCEEDED',
-        message: 'Demasiadas solicitudes. Intenta nuevamente en un minuto.'
-      }
-    }));
-  }
 
   // Documentación viva OpenAPI / Swagger UI (Sem. 9)
   app.get('/api-docs.json', (_req, res) => res.json(openApiSpec));
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
-  // Rutas principales
+  // Rutas principales (incluyen rate limiting integrado por ruta)
   app.use('/', createApiRouter(container));
 
   // Servir Frontend estático
