@@ -1,0 +1,427 @@
+/**
+ * Frontend - Lógica de Vue 3 para Catálogo de Peluches y Regalos
+ * Curso: Construcción y Evolución de Software
+ *
+ * Utiliza la API Reactiva de Vue 3 (CDN).
+ * Implementa consumo de API REST del backend con datos de respaldo
+ * en caso el backend no esté disponible.
+ */
+
+const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
+
+createApp({
+  setup() {
+    // URL base de la API REST del backend
+    const API_URL = 'http://localhost:3000/api';
+
+    // Número de WhatsApp de la tienda: código de Perú (51) + número.
+    // Este valor (solo dígitos) se usa para armar los enlaces wa.me.
+    const NUMERO_WHATSAPP = '51999400862';
+    // Enlace directo al chat de WhatsApp (sin mensaje prellenado).
+    // Debe coincidir con NUMERO_WHATSAPP: https://wa.me/51999400862
+    const urlWhatsApp = 'https://wa.me/51999400862';
+
+    // Página de Facebook de la tienda.
+    // TODO: reemplazar por la URL real de la página de Facebook cuando exista.
+    const urlFacebook = 'https://www.facebook.com/tienda.peluches.y.regalos';
+
+    // Fotografías de entregas reales para la sección "Nuestras Referencias".
+    // Colocar los archivos en frontend/img/ con estos nombres (ref-1.jpeg … ref-8.jpeg);
+    // mientras una foto no exista, la interfaz muestra un placeholder limpio.
+    const referencias = ref([
+      { src: 'img/ref-1.jpeg', alt: 'Foto de entrega real 1 realizada a un cliente', cargada: false },
+      { src: 'img/ref-2.jpeg', alt: 'Foto de entrega real 2 realizada a un cliente', cargada: false },
+      { src: 'img/ref-3.jpeg', alt: 'Foto de entrega real 3 realizada a un cliente', cargada: false },
+      { src: 'img/ref-4.jpeg', alt: 'Foto de entrega real 4 realizada a un cliente', cargada: false },
+      { src: 'img/ref-5.jpeg', alt: 'Foto de entrega real 5 realizada a un cliente', cargada: false },
+      { src: 'img/ref-6.jpeg', alt: 'Foto de entrega real 6 realizada a un cliente', cargada: false },
+      { src: 'img/ref-7.jpeg', alt: 'Foto de entrega real 7 realizada a un cliente', cargada: false },
+      { src: 'img/ref-8.jpeg', alt: 'Foto de entrega real 8 realizada a un cliente', cargada: false }
+    ]);
+
+    // Secciones principales del catálogo (además de "Todas las secciones")
+    const SECCIONES = ['Peluches', 'Regalos', 'Navidad'];
+
+    // Estados reactivos
+    const peluches = ref([]);
+    const categorias = ref([...SECCIONES]);
+    const categoriaSeleccionada = ref('todas');
+    const soloDescuentos = ref(false);
+    const cargando = ref(true);
+
+    // Estado del carrito de compras: { ...producto, cantidad }
+    const carrito = ref([]);
+    const carritoAbierto = ref(false);
+
+    // Carrusel / pasarela horizontal de "Nuestras Referencias"
+    const referenciasViewport = ref(null);
+    let carruselIntervalo = null;
+    let carruselPausado = false;
+
+    // Datos iniciales de respaldo (sincronizados con backend/data/peluches.json)
+    const datosFallback = [
+      {
+        id: 1,
+        nombre: "Oso Clásico Marrón",
+        categoria: "Peluches",
+        descripcion: "Peluche suave de algodón con moño satinado, ideal para regalo.",
+        precio: 45.00,
+        descuento: 10,
+        dimensiones: { alto: "35 cm", ancho: "22 cm", profundidad: "18 cm" },
+        imagen: "https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=500&auto=format&fit=crop&q=60",
+        stock: 15
+      },
+      {
+        id: 2,
+        nombre: "Corona Navideña Roja",
+        categoria: "Navidad",
+        descripcion: "Corona navideña para colgarla en tu puerta",
+        precio: 38.00,
+        descuento: 8,
+        dimensiones: { alto: "30 cm", ancho: "30 cm", profundidad: "15 cm" },
+        imagen: "img/corona-roja.jpeg",
+        stock: 3
+      },
+      {
+        id: 3,
+        nombre: "Conejo Orejas Largas Pastel",
+        categoria: "Peluches",
+        descripcion: "Conejito de textura ultra suave aterciopelada y orejas flexibles.",
+        precio: 42.00,
+        descuento: 15,
+        dimensiones: { alto: "40 cm", ancho: "20 cm", profundidad: "15 cm" },
+        imagen: "https://mipeluche.pe/cdn/shop/files/mipeluche.pe_coneja_peluche.jpg?v=1789746661&width=1920",
+        stock: 12
+      },
+      {
+        id: 4,
+        nombre: "Dinosaurio Rex",
+        categoria: "Peluches",
+        descripcion: "T-Rex de felpa verde hipoalergénica con detalles bordados seguros para niños.",
+        precio: 50.00,
+        descuento: 0,
+        dimensiones: { alto: "32 cm", ancho: "24 cm", profundidad: "30 cm" },
+        imagen: "https://rimage.ripley.com.pe/home.ripley/Attachment/WOP/1/2032368290333/thumbnail-2032368290333.webp",
+        stock: 20
+      },
+      {
+        id: 5,
+        nombre: "Peluche Nuevo 1",
+        categoria: "Peluches",
+        descripcion: "",
+        precio: 0,
+        descuento: 0,
+        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
+        imagen: "",
+        stock: 0
+      },
+      {
+        id: 6,
+        nombre: "Peluche Nuevo 2",
+        categoria: "Peluches",
+        descripcion: "",
+        precio: 0,
+        descuento: 0,
+        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
+        imagen: "",
+        stock: 0
+      },
+      {
+        id: 7,
+        nombre: "Peluche Nuevo 3",
+        categoria: "Peluches",
+        descripcion: "",
+        precio: 0,
+        descuento: 0,
+        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
+        imagen: "",
+        stock: 0
+      },
+      {
+        id: 8,
+        nombre: "Regalo Nuevo 1",
+        categoria: "Regalos",
+        descripcion: "",
+        precio: 0,
+        descuento: 0,
+        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
+        imagen: "",
+        stock: 0
+      },
+      {
+        id: 9,
+        nombre: "Regalo Nuevo 2",
+        categoria: "Regalos",
+        descripcion: "",
+        precio: 0,
+        descuento: 0,
+        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
+        imagen: "",
+        stock: 0
+      },
+      {
+        id: 10,
+        nombre: "Regalo Nuevo 3",
+        categoria: "Regalos",
+        descripcion: "",
+        precio: 0,
+        descuento: 0,
+        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
+        imagen: "",
+        stock: 0
+      },
+      {
+        id: 11,
+        nombre: "Corona Navideña Azul",
+        categoria: "Navidad",
+        descripcion: "Corona navideña para colgarla en tu puerta",
+        precio: 38,
+        descuento: 8,
+        dimensiones: { alto: "30", ancho: "30", profundidad: "15" },
+        imagen: "img/corona-azul.jpeg",
+        stock: 3
+      },
+      {
+        id: 12,
+        nombre: "Corona Navideña Rosa",
+        categoria: "Navidad",
+        descripcion: "Corona navideña para colgarla en tu puerta",
+        precio: 38,
+        descuento: 8,
+        dimensiones: { alto: "30", ancho: "30", profundidad: "15" },
+        imagen: "img/corona-rosa.jpeg",
+        stock: 0
+      },
+      {
+        id: 13,
+        nombre: "Artículo Navidad 3",
+        categoria: "Navidad",
+        descripcion: "",
+        precio: 0,
+        descuento: 0,
+        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
+        imagen: "",
+        stock: 0
+      }
+    ];
+
+    // Deja solo las secciones principales que tengan productos, en orden fijo
+    const actualizarSecciones = () => {
+      categorias.value = SECCIONES.filter(seccion =>
+        peluches.value.some(p => p.categoria === seccion)
+      );
+    };
+
+    // Cargar datos desde el Backend (con respaldo local silencioso)
+    const cargarDatos = async () => {
+      cargando.value = true;
+      try {
+        // Petición al backend
+        const res = await fetch(`${API_URL}/peluches`);
+        if (!res.ok) throw new Error('Respuesta no válida del servidor');
+
+        const json = await res.json();
+        peluches.value = json.data;
+        actualizarSecciones();
+      } catch (err) {
+        console.warn('Backend no disponible, cargando datos de contingencia:', err);
+        peluches.value = datosFallback;
+        actualizarSecciones();
+      } finally {
+        cargando.value = false;
+      }
+    };
+
+    // Filtros computados (Escalabilidad de catálogo)
+    const peluchesFiltrados = computed(() => {
+      return peluches.value.filter(item => {
+        // Filtro por categoría / sección
+        const coincideCategoria = categoriaSeleccionada.value === 'todas' ||
+                                  item.categoria.toLowerCase() === categoriaSeleccionada.value.toLowerCase();
+
+        // Filtro por descuento
+        const coincideDescuento = !soloDescuentos.value || item.descuento > 0;
+
+        return coincideCategoria && coincideDescuento;
+      });
+    });
+
+    // Precio unitario con descuento aplicado (número)
+    const precioConDescuento = (precio, descuento) => {
+      const precioBase = Number(precio) || 0;
+      const desc = Number(descuento) || 0;
+      if (desc <= 0) return precioBase;
+      return precioBase - (precioBase * desc) / 100;
+    };
+
+    // Calcular precio con descuento (texto, para mostrar en tarjetas)
+    const calcularPrecioFinal = (precio, descuento) => {
+      return precioConDescuento(precio, descuento).toFixed(2);
+    };
+
+    // Formatear un monto como "0.00"
+    const formatearPrecio = (valor) => (Number(valor) || 0).toFixed(2);
+
+    // ---- Carrito de compras ----
+
+    const agregarAlCarrito = (producto) => {
+      const itemExistente = carrito.value.find(item => item.id === producto.id);
+      if (itemExistente) {
+        itemExistente.cantidad++;
+      } else {
+        carrito.value.push({ ...producto, cantidad: 1 });
+      }
+    };
+
+    const aumentarCantidad = (item) => {
+      item.cantidad++;
+    };
+
+    const disminuirCantidad = (item) => {
+      if (item.cantidad > 1) {
+        item.cantidad--;
+      } else {
+        eliminarDelCarrito(item.id);
+      }
+    };
+
+    const eliminarDelCarrito = (id) => {
+      carrito.value = carrito.value.filter(item => item.id !== id);
+    };
+
+    const precioUnitario = (item) => precioConDescuento(item.precio, item.descuento);
+
+    const subtotalItem = (item) => precioUnitario(item) * item.cantidad;
+
+    const cantidadTotalCarrito = computed(() =>
+      carrito.value.reduce((total, item) => total + item.cantidad, 0)
+    );
+
+    const totalCarrito = computed(() =>
+      carrito.value.reduce((total, item) => total + subtotalItem(item), 0)
+    );
+
+    const abrirCarrito = () => {
+      carritoAbierto.value = true;
+    };
+
+    const cerrarCarrito = () => {
+      carritoAbierto.value = false;
+    };
+
+    // Arma el enlace de WhatsApp con el detalle del pedido
+    const finalizarCompraWhatsApp = () => {
+      if (carrito.value.length === 0) return;
+
+      // Cada línea solo lleva el precio unitario; el total general va una sola vez al final
+      const lineasDetalle = carrito.value.map(item =>
+        `- ${item.nombre} x${item.cantidad} — S/ ${formatearPrecio(precioUnitario(item))} c/u`
+      );
+
+      const mensaje = [
+        '¡Hola! Quiero hacer un pedido desde Tienda de Peluches y Regalos:',
+        '',
+        'Detalle de mi pedido:',
+        ...lineasDetalle,
+        '',
+        `Total: S/ ${formatearPrecio(totalCarrito.value)}`
+      ].join('\n');
+
+      const urlWhatsApp = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+      window.open(urlWhatsApp, '_blank');
+    };
+
+    // ---- Pasarela horizontal de referencias (auto-desplazamiento continuo) ----
+
+    const anchoDeUnaReferencia = () => {
+      const viewport = referenciasViewport.value;
+      if (!viewport) return 276;
+      const slide = viewport.querySelector('.referencia-item');
+      return slide ? slide.offsetWidth + 16 : 276;
+    };
+
+    const desplazarReferencias = (direccion = 1) => {
+      const viewport = referenciasViewport.value;
+      if (!viewport) return;
+      const paso = anchoDeUnaReferencia() * direccion;
+      const alFinal = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 10;
+      const alInicio = viewport.scrollLeft <= 0;
+
+      if (direccion > 0 && alFinal) {
+        viewport.scrollTo({ left: 0, behavior: 'smooth' });
+      } else if (direccion < 0 && alInicio) {
+        viewport.scrollTo({ left: viewport.scrollWidth, behavior: 'smooth' });
+      } else {
+        viewport.scrollBy({ left: paso, behavior: 'smooth' });
+      }
+    };
+
+    const iniciarCarruselReferencias = () => {
+      detenerCarruselReferencias();
+      carruselIntervalo = setInterval(() => {
+        if (!carruselPausado) desplazarReferencias(1);
+      }, 3500);
+    };
+
+    const detenerCarruselReferencias = () => {
+      if (carruselIntervalo) {
+        clearInterval(carruselIntervalo);
+        carruselIntervalo = null;
+      }
+    };
+
+    // Se pausa mientras el usuario mira/desliza la pasarela y se reanuda al salir
+    const pausarCarruselReferencias = () => { carruselPausado = true; };
+    const reanudarCarruselReferencias = () => { carruselPausado = false; };
+
+    // Restablecer filtros
+    const resetFiltros = () => {
+      categoriaSeleccionada.value = 'todas';
+      soloDescuentos.value = false;
+    };
+
+    // Ciclo de vida: Montaje del componente
+    onMounted(() => {
+      cargarDatos();
+      iniciarCarruselReferencias();
+    });
+
+    onUnmounted(() => {
+      detenerCarruselReferencias();
+    });
+
+    return {
+      peluches,
+      categorias,
+      categoriaSeleccionada,
+      soloDescuentos,
+      cargando,
+      peluchesFiltrados,
+      calcularPrecioFinal,
+      formatearPrecio,
+      resetFiltros,
+      // Carrito
+      carrito,
+      carritoAbierto,
+      cantidadTotalCarrito,
+      totalCarrito,
+      agregarAlCarrito,
+      aumentarCantidad,
+      disminuirCantidad,
+      eliminarDelCarrito,
+      precioUnitario,
+      subtotalItem,
+      abrirCarrito,
+      cerrarCarrito,
+      finalizarCompraWhatsApp,
+      // Contacto / referencias
+      urlWhatsApp,
+      urlFacebook,
+      referencias,
+      referenciasViewport,
+      desplazarReferencias,
+      pausarCarruselReferencias,
+      reanudarCarruselReferencias
+    };
+  }
+}).mount('#app');

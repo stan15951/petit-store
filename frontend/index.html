@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kusi - Catálogo Virtual de Peluches y Regalos</title>
+  
+  <!-- Tipografía Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="css/styles.css">
+  
+  <!-- Vue.js 3 desde CDN (Fácil de usar, sin necesidad de compiladores complejos para este avance) -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Encabezado / Barra de Navegación -->
+    <header class="header">
+      <div class="container header-container">
+        <div class="logo">
+          <div>
+            <h1>Kusi</h1>
+            <p class="subtitle">Tienda de Peluches y Regalos</p>
+          </div>
+        </div>
+        <button class="cart-btn" @click="abrirCarrito" aria-label="Abrir carrito de compras">
+          <span class="cart-btn-label">🛒 Carrito</span>
+          <span v-if="cantidadTotalCarrito > 0" class="cart-count">{{ cantidadTotalCarrito }}</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Barra de Filtros / Secciones (Demuestra escalabilidad) -->
+      <section class="filters-section">
+        <div class="categories-bar">
+          <button 
+            class="pill-btn" 
+            :class="{ active: categoriaSeleccionada === 'todas' }"
+            @click="categoriaSeleccionada = 'todas'">
+            Todas las secciones
+          </button>
+          <button 
+            v-for="cat in categorias" 
+            :key="cat"
+            class="pill-btn"
+            :class="{ active: categoriaSeleccionada === cat }"
+            @click="categoriaSeleccionada = cat">
+            {{ cat }}
+          </button>
+        </div>
+
+        <div class="discount-toggle">
+          <label>
+            <input type="checkbox" v-model="soloDescuentos">
+            Solo con descuento
+          </label>
+        </div>
+      </section>
+
+      <!-- Mensaje de Carga / Error -->
+      <div v-if="cargando" class="loading-state">
+        <p>Cargando productos desde la API...</p>
+      </div>
+
+      <!-- Cuadrícula del Catálogo -->
+      <section v-else class="catalog-grid">
+        <article 
+          v-for="peluche in peluchesFiltrados" 
+          :key="peluche.id" 
+          class="card">
+          
+          <!-- Imagen del producto (placeholder limpio si no tiene foto) -->
+          <div class="card-image-wrap">
+            <img v-if="peluche.imagen" :src="peluche.imagen" :alt="peluche.nombre" loading="lazy">
+            <div v-else class="image-placeholder" aria-label="Sin imagen">
+              <span class="image-placeholder-icon">🧸</span>
+              <span>Sin imagen</span>
+            </div>
+            <span class="category-tag">{{ peluche.categoria }}</span>
+            <span v-if="peluche.descuento > 0" class="discount-badge">
+              -{{ peluche.descuento }}%
+            </span>
+          </div>
+          
+          <!-- Detalles del producto -->
+          <div class="card-body">
+            <h2 class="peluche-name">{{ peluche.nombre }}</h2>
+            <p v-if="peluche.descripcion" class="peluche-description">{{ peluche.descripcion }}</p>
+
+            <!-- Dimensiones (Requisito solicitado) -->
+            <div class="dimensions-box">
+              <span class="dimensions-title">Dimensiones:</span>
+              <div class="dimensions-chips">
+                <span>Alto: <strong>{{ peluche.dimensiones.alto }}</strong></span>
+                <span>Ancho: <strong>{{ peluche.dimensiones.ancho }}</strong></span>
+                <span>Prof: <strong>{{ peluche.dimensiones.profundidad }}</strong></span>
+              </div>
+            </div>
+
+            <!-- Costo y Disponibilidad -->
+            <div class="card-footer">
+              <div class="price-container">
+                <span class="price-label">Precio:</span>
+                <div class="prices">
+                  <span v-if="peluche.descuento > 0" class="original-price">
+                    S/ {{ peluche.precio.toFixed(2) }}
+                  </span>
+                  <span class="final-price">
+                    S/ {{ calcularPrecioFinal(peluche.precio, peluche.descuento) }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="stock-info">
+                <span class="stock-indicator" :class="{ 'in-stock': peluche.stock > 0 }">
+                  {{ peluche.stock > 0 ? `${peluche.stock} disponibles` : 'Agotado' }}
+                </span>
+              </div>
+            </div>
+
+            <button class="add-to-cart-btn" @click="agregarAlCarrito(peluche)">
+              🛒 Agregar al carrito
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Mensaje cuando no hay resultados en el filtro -->
+      <div v-if="!cargando && peluchesFiltrados.length === 0" class="empty-state">
+        <p>No se encontraron productos en esta sección o filtro.</p>
+        <button class="pill-btn active" @click="resetFiltros">Restablecer filtros</button>
+      </div>
+    </main>
+
+    <!-- Sección Nuestras Referencias (pasarela horizontal de entregas) -->
+    <section class="referencias-section">
+      <div class="container">
+        <div class="referencias-header">
+          <h2>Nuestras Referencias</h2>
+          <p>Entregas reales realizadas a nuestros clientes. Estas son algunas de las compras que ya entregamos con mucho cariño: peluches y regalos listos para sorprender.</p>
+        </div>
+
+        <div class="referencias-controles">
+          <button class="ref-nav-btn" @click="desplazarReferencias(-1)" aria-label="Ver referencias anteriores">‹</button>
+          <button class="ref-nav-btn" @click="desplazarReferencias(1)" aria-label="Ver referencias siguientes">›</button>
+        </div>
+
+        <div
+          class="referencias-viewport"
+          ref="referenciasViewport"
+          @mouseenter="pausarCarruselReferencias"
+          @mouseleave="reanudarCarruselReferencias"
+          @touchstart="pausarCarruselReferencias"
+          @pointerdown="pausarCarruselReferencias">
+          <figure v-for="(referencia, indice) in referencias" :key="referencia.src" class="referencia-item">
+            <img
+              v-show="referencia.cargada"
+              :src="referencia.src"
+              :alt="referencia.alt"
+              loading="lazy"
+              @load="referencia.cargada = true">
+            <div v-if="!referencia.cargada" class="referencia-placeholder">
+              <span class="referencia-placeholder-icon">🧸</span>
+              <span>Foto de entrega {{ indice + 1 }}</span>
+              <small>{{ referencia.src }}</small>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pie de página -->
+    <footer class="footer">
+      <div class="container footer-content">
+        <h3 class="footer-title">Contáctanos</h3>
+        <div class="social-links">
+          <a class="social-btn social-btn--whatsapp" :href="urlWhatsApp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp de la tienda">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/><g transform="translate(7.95 7.95) scale(0.45)" fill="#25d366"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"/></g></svg>
+            <span class="social-btn-text">WhatsApp<small>+51 999400862</small></span>
+          </a>
+          <a class="social-btn social-btn--facebook" :href="urlFacebook" target="_blank" rel="noopener noreferrer" aria-label="Página de Facebook de la tienda">
+            <span class="social-icon-f" aria-hidden="true">f</span>
+            <span class="social-btn-text">Facebook<small>Tienda de Peluches y Regalos</small></span>
+          </a>
+        </div>
+        <p class="footer-copy">© 2026 Tienda de Peluches y Regalos · Kusi</p>
+      </div>
+    </footer>
+
+    <!-- Panel / Modal del carrito de compras -->
+    <div v-if="carritoAbierto" class="cart-overlay" @click.self="cerrarCarrito">
+      <div class="cart-panel" role="dialog" aria-label="Carrito de compras">
+        <div class="cart-panel-header">
+          <h2>🛒 Carrito de compras</h2>
+          <button class="cart-close-btn" @click="cerrarCarrito" aria-label="Cerrar carrito">✕</button>
+        </div>
+
+        <div v-if="carrito.length === 0" class="cart-empty">
+          <p>Tu carrito está vacío.</p>
+          <button class="pill-btn active" @click="cerrarCarrito">Seguir comprando</button>
+        </div>
+
+        <template v-else>
+          <div class="cart-items">
+            <div v-for="item in carrito" :key="item.id" class="cart-item">
+              <div class="cart-item-info">
+                <p class="cart-item-name">{{ item.nombre }}</p>
+                <p class="cart-item-price">
+                  <span v-if="item.descuento > 0" class="original-price">S/ {{ formatearPrecio(item.precio) }}</span>
+                  S/ {{ formatearPrecio(precioUnitario(item)) }} c/u
+                </p>
+              </div>
+              <div class="cart-item-controls">
+                <button class="qty-btn" @click="disminuirCantidad(item)" aria-label="Disminuir cantidad">−</button>
+                <span class="cart-item-qty">{{ item.cantidad }}</span>
+                <button class="qty-btn" @click="aumentarCantidad(item)" aria-label="Aumentar cantidad">+</button>
+              </div>
+              <div class="cart-item-subtotal">
+                <p>S/ {{ formatearPrecio(subtotalItem(item)) }}</p>
+                <button class="remove-btn" @click="eliminarDelCarrito(item.id)" aria-label="Eliminar producto">🗑 Eliminar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cart-panel-footer">
+            <div class="cart-total">
+              <span>Total:</span>
+              <strong>S/ {{ formatearPrecio(totalCarrito) }}</strong>
+            </div>
+            <button class="whatsapp-btn" @click="finalizarCompraWhatsApp">
+              💬 Finalizar compra por WhatsApp
+            </button>
+            <p class="cart-whatsapp-number">Tu pedido se enviará al WhatsApp de la tienda: <strong>+51 999400862</strong></p>
+            <button class="continue-btn" @click="cerrarCarrito">Seguir comprando</button>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica de la aplicación Vue -->
+  <script src="js/app.js"></script>
+</body>
+</html>
