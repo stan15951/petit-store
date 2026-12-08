@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: kusi-postgres
+    environment:
+      POSTGRES_USER: kusi
+      POSTGRES_PASSWORD: kusi_password
+      POSTGRES_DB: kusi_store
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kusi -d kusi_store"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: kusi-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kusi-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_DRIVER: postgres
+      DATABASE_URL: postgres://kusi:kusi_password@postgres:5432/kusi_store
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      JWT_SECRET: kusi-docker-secret-2026
+      ADMIN_USER: admin
+      ADMIN_PASS: kusi2026
+    ports:
+      - "3000:3000"

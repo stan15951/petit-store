@@ -123,8 +123,11 @@
               </div>
             </div>
 
-            <button class="add-to-cart-btn" @click="agregarAlCarrito(peluche)">
-              🛒 Agregar al carrito
+            <button
+              class="add-to-cart-btn"
+              :disabled="peluche.stock <= 0 || peluche.precio <= 0"
+              @click="agregarAlCarrito(peluche)">
+              {{ peluche.stock > 0 && peluche.precio > 0 ? '🛒 Agregar al carrito' : 'Agotado' }}
             </button>
           </div>
         </article>
