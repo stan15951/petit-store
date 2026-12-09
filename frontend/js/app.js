@@ -26,17 +26,16 @@ createApp({
     const urlFacebook = 'https://www.facebook.com/tienda.peluches.y.regalos';
 
     // Fotografías de entregas reales para la sección "Nuestras Referencias".
-    // Colocar los archivos en frontend/img/ con estos nombres (ref-1.jpeg … ref-8.jpeg);
-    // mientras una foto no exista, la interfaz muestra un placeholder limpio.
+    // Mientras una foto no cargue, la interfaz muestra un placeholder limpio.
     const referencias = ref([
-      { src: 'img/ref-1.jpeg', alt: 'Foto de entrega real 1 realizada a un cliente', cargada: false },
-      { src: 'img/ref-2.jpeg', alt: 'Foto de entrega real 2 realizada a un cliente', cargada: false },
-      { src: 'img/ref-3.jpeg', alt: 'Foto de entrega real 3 realizada a un cliente', cargada: false },
-      { src: 'img/ref-4.jpeg', alt: 'Foto de entrega real 4 realizada a un cliente', cargada: false },
-      { src: 'img/ref-5.jpeg', alt: 'Foto de entrega real 5 realizada a un cliente', cargada: false },
-      { src: 'img/ref-6.jpeg', alt: 'Foto de entrega real 6 realizada a un cliente', cargada: false },
-      { src: 'img/ref-7.jpeg', alt: 'Foto de entrega real 7 realizada a un cliente', cargada: false },
-      { src: 'img/ref-8.jpeg', alt: 'Foto de entrega real 8 realizada a un cliente', cargada: false }
+      { src: 'img/arreglo-pareja.jpg', alt: 'Arreglo de peluches en pareja entregado a cliente', cargada: false },
+      { src: 'img/arreglo-caja.jpg', alt: 'Arreglo de regalo en caja entregado a cliente', cargada: false },
+      { src: 'img/Arreglo-Azul.jpg', alt: 'Arreglo azul con peluche listo para entrega', cargada: false },
+      { src: 'img/arreglo-rosa.jpg', alt: 'Arreglo rosa con peluche entregado a cliente', cargada: false },
+      { src: 'img/Lotso.jpg', alt: 'Peluche Lotso listo para entrega', cargada: false },
+      { src: 'img/Oso.jpg', alt: 'Peluche Oso entregado a cliente', cargada: false },
+      { src: 'img/Stitch.jpg', alt: 'Peluche Stitch entregado a cliente', cargada: false },
+      { src: 'img/corona-roja.jpeg', alt: 'Corona navideña roja entregada a cliente', cargada: false }
     ]);
 
     // Secciones principales del catálogo (además de "Todas las secciones")
