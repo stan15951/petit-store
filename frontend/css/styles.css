@@ -1,26 +1,33 @@
 /* Reset y variables de diseño */
 :root {
-  --primary: #ff6b8b;
-  --primary-light: #ffe8ee;
-  --secondary: #6c5ce7;
-  --secondary-light: #f0eeff;
-  --bg-color: #fbfbfd;
+  --primary: #7a2243;
+  --primary-hover: #5d1933;
+  --primary-light: #f9e4ea;
+  --secondary: #5d2239;
+  --secondary-light: #f3e8ee;
+  --bg-color: #fdf6ec;
+  --hero-pink: #f8d7e0;
+  --accent-yellow: #f7d87c;
   --card-bg: #ffffff;
-  --text-main: #2d3436;
-  --text-muted: #636e72;
-  --border-color: #f1f2f6;
-  --success: #00b894;
+  --text-main: #2d1d24;
+  --text-muted: #6f5d64;
+  --border-color: #ecdccf;
+  --success: #1b8a5a;
   --warning: #fdcb6e;
-  --danger: #d63031;
+  --danger: #c0392b;
   --whatsapp: #25d366;
   --whatsapp-dark: #1eb856;
   --facebook: #1877f2;
   --facebook-dark: #166fe5;
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.07);
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --shadow-sm: 0 4px 12px rgba(93, 34, 57, 0.05);
+  --shadow-md: 0 12px 28px rgba(93, 34, 57, 0.1);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 * {
@@ -36,7 +43,11 @@ body {
   line-height: 1.5;
 }
 
-h1, h2, h3, .logo, .pill-btn, .final-price {
+h1, h2, h3, .logo h1, .hero-title, .catalog-title, .peluche-name, .footer-brand-name {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.pill-btn, .final-price {
   font-family: 'Quicksand', sans-serif;
 }
 
@@ -46,11 +57,25 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   padding: 0 20px;
 }
 
+/* Barra superior promocional */
+.top-announcement {
+  background-color: var(--secondary);
+  color: #fdf6ec;
+  text-align: center;
+  padding: 7px 16px;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
 /* Header */
 .header {
-  background: #ffffff;
+  background: rgba(253, 246, 236, 0.94);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-color);
-  padding: 16px 0;
+  padding: 14px 0;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -61,7 +86,7 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
 }
 
 .logo {
@@ -70,20 +95,45 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   gap: 12px;
 }
 
-.logo-icon {
-  font-size: 2.2rem;
+.logo-img {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 3px 8px rgba(122, 34, 67, 0.16);
+  flex-shrink: 0;
 }
 
 .logo h1 {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   color: var(--primary);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
 }
 
 .logo .subtitle {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.header-nav-link {
+  text-decoration: none;
+  color: var(--text-main);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.header-nav-link:hover,
+.header-nav-link.active {
+  color: var(--primary);
 }
 
 /* Botón del carrito en el encabezado */
@@ -125,7 +175,153 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
 
 /* Main Content */
 .main-content {
-  padding: 30px 20px;
+  padding: 26px 20px 36px;
+}
+
+/* Banner Hero Editorial */
+.hero-section {
+  margin-bottom: 36px;
+}
+
+.hero-card {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 28px;
+  background-color: var(--hero-pink);
+  border-radius: var(--radius-lg);
+  padding: 36px 42px;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-eyebrow-pill {
+  display: inline-block;
+  background-color: #ffffff;
+  color: var(--primary);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 5px 14px;
+  border-radius: 30px;
+  margin-bottom: 16px;
+}
+
+.hero-title {
+  font-size: 2.85rem;
+  line-height: 1.04;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+.hero-subtitle {
+  font-size: 1rem;
+  color: var(--text-muted);
+  max-width: 380px;
+  margin-bottom: 24px;
+}
+
+.hero-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--primary);
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 12px 24px;
+  border-radius: 30px;
+  box-shadow: 0 6px 16px rgba(122, 34, 67, 0.25);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.hero-cta-btn:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+.hero-visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-image-frame {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 4 / 3;
+  border-radius: 22px;
+  overflow: visible;
+  box-shadow: var(--shadow-md);
+}
+
+.hero-image-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 22px;
+  display: block;
+}
+
+.hero-gift-badge {
+  position: absolute;
+  right: 12px;
+  bottom: -12px;
+  background-color: var(--accent-yellow);
+  color: var(--text-main);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 7px 14px;
+  border-radius: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-sparkle {
+  position: absolute;
+  color: var(--primary);
+  font-size: 1.5rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-sparkle--top {
+  top: 10px;
+  left: 6px;
+}
+
+.hero-sparkle--bottom {
+  bottom: 12px;
+  right: -6px;
+  color: #ffffff;
+  font-size: 1.25rem;
+}
+
+/* Encabezado del Catálogo */
+.catalog-heading {
+  margin-bottom: 18px;
+}
+
+.catalog-eyebrow {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--primary);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.catalog-title {
+  font-size: 2rem;
+  color: var(--text-main);
+  font-weight: 700;
 }
 
 /* Filtros y Secciones */
@@ -136,10 +332,8 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 28px;
-  background: #ffffff;
-  padding: 16px 20px;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  background: transparent;
+  padding: 4px 0;
 }
 
 .categories-bar {
@@ -170,7 +364,7 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   background: var(--primary);
   color: white;
   border-color: var(--primary);
-  box-shadow: 0 4px 10px rgba(255, 107, 139, 0.35);
+  box-shadow: 0 4px 12px rgba(122, 34, 67, 0.25);
 }
 
 .discount-toggle label {
@@ -197,7 +391,7 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   gap: 24px;
 }
 
-/* Tarjeta de Producto */
+/* Tarjeta de Producto con tonos pastel suaves */
 .card {
   background: var(--card-bg);
   border-radius: var(--radius-md);
@@ -207,6 +401,30 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border-color);
+}
+
+.card--pastel-0 {
+  background-color: #f9eadb;
+}
+
+.card--pastel-0 .dimensions-box {
+  background-color: #f0dcc9;
+}
+
+.card--pastel-1 {
+  background-color: #e4efe1;
+}
+
+.card--pastel-1 .dimensions-box {
+  background-color: #d4e3d0;
+}
+
+.card--pastel-2 {
+  background-color: #efe5f5;
+}
+
+.card--pastel-2 .dimensions-box {
+  background-color: #e2d3eb;
 }
 
 .card:hover {
@@ -258,10 +476,10 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   top: 12px;
   left: 12px;
   background: rgba(255, 255, 255, 0.92);
-  color: var(--secondary);
+  color: var(--text-main);
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 20px;
   box-shadow: var(--shadow-sm);
   backdrop-filter: blur(4px);
@@ -273,10 +491,10 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   right: 12px;
   background: var(--primary);
   color: white;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
   box-shadow: var(--shadow-sm);
 }
 
@@ -395,7 +613,7 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
 }
 
 .add-to-cart-btn:hover {
-  background-color: #ff5277;
+  background-color: var(--primary-hover);
   transform: translateY(-1px);
 }
 
@@ -427,12 +645,42 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
 /* Footer */
 .footer {
   margin-top: 0;
-  background: #ffffff;
+  background: var(--bg-color);
   border-top: 1px solid var(--border-color);
-  padding: 32px 0 24px;
+  padding: 36px 0 0;
   text-align: center;
   font-size: 0.85rem;
   color: var(--text-muted);
+}
+
+.footer-brand-bar {
+  margin-top: 28px;
+  background-color: var(--secondary);
+  color: #fdf6ec;
+  padding: 16px 0;
+}
+
+.footer-brand-bar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.footer-brand-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.footer-brand-tagline {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  opacity: 0.9;
 }
 
 .footer-content {
@@ -908,7 +1156,7 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
 }
 
 .primary-checkout-btn:hover {
-  background-color: #ff5277;
+  background-color: var(--primary-hover);
 }
 
 .primary-checkout-btn:active {
@@ -1142,8 +1390,34 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   color: var(--text-muted);
 }
 
-/* Responsivo: pasarela de referencias y botones sociales en pantallas pequeñas */
+/* Responsivo: hero, navegación, pasarela de referencias y botones sociales */
+@media (max-width: 820px) {
+  .hero-card {
+    grid-template-columns: 1fr;
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .hero-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-title {
+    font-size: 2.25rem;
+  }
+}
+
 @media (max-width: 640px) {
+  .header-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 18px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-color);
+  }
+
   .checkout-customer-fields,
   .payment-methods-grid {
     grid-template-columns: 1fr;
@@ -1161,5 +1435,10 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
 
   .referencias-header h2 {
     font-size: 1.35rem;
+  }
+
+  .footer-brand-bar-inner {
+    justify-content: center;
+    text-align: center;
   }
 }
