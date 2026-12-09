@@ -65,7 +65,7 @@ describe('API REST Integración (Supertest)', () => {
 
     const agotado = await request(app)
       .post('/api/pedidos')
-      .send({ items: [{ pelucheId: 5, cantidad: 1 }] });
+      .send({ items: [{ pelucheId: 8, cantidad: 1 }] });
     expect(agotado.statusCode).toBe(409);
   });
 
