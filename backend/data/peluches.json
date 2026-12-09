@@ -61,48 +61,48 @@
   },
   {
     "id": 5,
-    "nombre": "Peluche Nuevo 1",
+    "nombre": "Peluche Stitch",
     "categoria": "Peluches",
-    "descripcion": "",
-    "precio": 0,
+    "descripcion": "Peluches de la serie animada Stitch",
+    "precio": 45.00,
     "descuento": 0,
     "dimensiones": {
-      "alto": "0",
-      "ancho": "0",
-      "profundidad": "0"
+      "alto": "40",
+      "ancho": "20",
+      "profundidad": "10"
     },
-    "imagen": "",
-    "stock": 0
+    "imagen": "img/Stitch.jpg",
+    "stock": 2
   },
   {
     "id": 6,
-    "nombre": "Peluche Nuevo 2",
+    "nombre": "Peluche de Pingüino",
     "categoria": "Peluches",
-    "descripcion": "",
-    "precio": 0,
+    "descripcion": "Tierno peluche de Pingüino",
+    "precio": 35,
     "descuento": 0,
     "dimensiones": {
-      "alto": "0",
-      "ancho": "0",
-      "profundidad": "0"
+      "alto": "22",
+      "ancho": "8",
+      "profundidad": "5"
     },
-    "imagen": "",
-    "stock": 0
+    "imagen": "img/pengin.jpg",
+    "stock": 1
   },
   {
     "id": 7,
-    "nombre": "Peluche Nuevo 3",
+    "nombre": "Peluche de Elefante",
     "categoria": "Peluches",
-    "descripcion": "",
-    "precio": 0,
-    "descuento": 0,
+    "descripcion": "Peluche de Elefante Plomo",
+    "precio": 45,
+    "descuento": 10,
     "dimensiones": {
-      "alto": "0",
-      "ancho": "0",
-      "profundidad": "0"
+      "alto": "29",
+      "ancho": "11",
+      "profundidad": "7"
     },
-    "imagen": "",
-    "stock": 0
+    "imagen": "img/elefante.jpg",
+    "stock": 2
   },
   {
     "id": 8,
