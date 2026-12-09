@@ -857,8 +857,298 @@ h1, h2, h3, .logo, .pill-btn, .final-price {
   background: var(--primary-light);
 }
 
+/* Indicador de pasos del checkout */
+.checkout-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 8px 12px;
+  background-color: var(--bg-color);
+  border-radius: 30px;
+  font-size: 0.85rem;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 600;
+}
+
+.checkout-step {
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.checkout-step.active {
+  background-color: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.checkout-step.completed {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.checkout-step-sep {
+  color: #b2bec3;
+}
+
+.primary-checkout-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 30px;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.primary-checkout-btn:hover {
+  background-color: #ff5277;
+}
+
+.primary-checkout-btn:active {
+  transform: scale(0.98);
+}
+
+/* Resumen y datos en Paso 2 (Opciones de pago) */
+.checkout-summary-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background-color: var(--secondary-light);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+
+.checkout-summary-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.checkout-summary-items {
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.checkout-summary-total {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 1.3rem;
+  color: var(--primary);
+}
+
+.checkout-customer-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.checkout-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.checkout-field input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #dfe6e9;
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.checkout-field input:focus {
+  border-color: var(--primary);
+}
+
+.payment-section-title {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.payment-methods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.payment-option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.1s ease;
+}
+
+.payment-option-card:hover {
+  border-color: #ffd0db;
+  background-color: #fff9fa;
+}
+
+.payment-option-card.selected {
+  border-color: var(--primary);
+  background-color: var(--primary-light);
+}
+
+.payment-option-icon {
+  font-size: 1.25rem;
+  margin-bottom: 2px;
+}
+
+.payment-option-name {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.payment-option-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.payment-details-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-color);
+  border: 1px solid #e9ecef;
+}
+
+.payment-details-heading {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.payment-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+
+.payment-detail-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.payment-detail-value {
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.98rem;
+  color: var(--text-main);
+  word-break: break-all;
+}
+
+.copy-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--secondary);
+  border-radius: 20px;
+  background-color: var(--secondary-light);
+  color: var(--secondary);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.copy-btn:hover {
+  background-color: var(--secondary);
+  color: #ffffff;
+}
+
+.payment-detail-holder {
+  font-size: 0.84rem;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.payment-detail-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Paso 3: Confirmación de pedido */
+.checkout-success-box {
+  text-align: center;
+  padding: 18px 12px 8px;
+}
+
+.checkout-success-icon {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+.checkout-success-box h3 {
+  font-size: 1.2rem;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.checkout-order-id {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background-color: var(--secondary-light);
+  color: var(--secondary);
+  font-size: 0.88rem;
+  margin-bottom: 10px;
+}
+
+.checkout-success-meta {
+  font-size: 0.92rem;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.checkout-success-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
 /* Responsivo: pasarela de referencias y botones sociales en pantallas pequeñas */
 @media (max-width: 640px) {
+  .checkout-customer-fields,
+  .payment-methods-grid {
+    grid-template-columns: 1fr;
+  }
+
   .referencia-item {
     flex-basis: 220px;
   }

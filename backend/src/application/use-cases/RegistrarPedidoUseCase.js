@@ -11,12 +11,14 @@ class RegistrarPedidoUseCase {
     this.eventPublisher = eventPublisher;
   }
 
-  async execute({ clienteNombre, telefono, items }) {
+  async execute({ clienteNombre, telefono, metodoPago, items }) {
     if (!Array.isArray(items) || items.length === 0) {
       throw new ValidationError('Debe incluir al menos un ítem en el pedido.');
     }
 
-    const builder = new PedidoBuilder().paraCliente(clienteNombre, telefono);
+    const builder = new PedidoBuilder()
+      .paraCliente(clienteNombre, telefono)
+      .conMetodoPago(metodoPago);
 
     for (const item of items) {
       const peluche = await this.pelucheRepository.obtenerPorId(Number(item.pelucheId));
