@@ -29,9 +29,9 @@ INSERT INTO peluches (id, nombre, categoria, descripcion, precio, descuento, dim
 (5, 'Peluche Stitch', 'Peluches', 'Peluches de la serie animada Stitch', 45.00, 0, '{"alto":"40","ancho":"20","profundidad":"10"}', 'img/Stitch.jpg', 2),
 (6, 'Peluche de Pingüino', 'Peluches', 'Tierno peluche de Pingüino', 35.00, 0, '{"alto":"22","ancho":"8","profundidad":"5"}', 'img/pengin.jpg', 1),
 (7, 'Peluche de Elefante', 'Peluches', 'Peluche de Elefante Plomo', 45.00, 10, '{"alto":"29","ancho":"11","profundidad":"7"}', 'img/elefante.jpg', 2),
-(8, 'Regalo Nuevo 1', 'Regalos', '', 0, 0, '{"alto":"0","ancho":"0","profundidad":"0"}', '', 0),
-(9, 'Regalo Nuevo 2', 'Regalos', '', 0, 0, '{"alto":"0","ancho":"0","profundidad":"0"}', '', 0),
-(10, 'Regalo Nuevo 3', 'Regalos', '', 0, 0, '{"alto":"0","ancho":"0","profundidad":"0"}', '', 0),
+(8, 'Arreglo en Caja', 'Regalos', 'Arreglo con peluche y dulces en caja', 45.00, 0, '{"alto":"40","ancho":"30","profundidad":"10"}', 'img/arreglo-caja.jpg', 1),
+(9, 'Arreglo de Pareja', 'Regalos', 'Arreglo con pareja de peluches de Stitch', 75.00, 0, '{"alto":"40","ancho":"35","profundidad":"8"}', 'img/arreglo-pareja.jpg', 1),
+(10, 'Arreglo Azul', 'Regalos', 'Arreglo Azul con Carrito y Golosinas', 50.00, 10, '{"alto":"50","ancho":"20","profundidad":"5"}', 'img/Arreglo-Azul.jpg', 2),
 (11, 'Corona Navideña Azul', 'Navidad', 'Corona navideña para colgarla en tu puerta', 38.00, 8, '{"alto":"30","ancho":"30","profundidad":"15"}', 'img/corona-azul.jpeg', 3),
 (12, 'Corona Navideña Rosa', 'Navidad', 'Corona navideña para colgarla en tu puerta', 38.00, 8, '{"alto":"30","ancho":"30","profundidad":"15"}', 'img/corona-rosa.jpeg', 3),
 (13, 'Artículo Navidad 3', 'Navidad', '', 0, 0, '{"alto":"0","ancho":"0","profundidad":"0"}', '', 0)
