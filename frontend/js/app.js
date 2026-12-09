@@ -49,9 +49,42 @@ createApp({
     const soloDescuentos = ref(false);
     const cargando = ref(true);
 
-    // Estado del carrito de compras: { ...producto, cantidad }
+    // Estado del carrito de compras y checkout: { ...producto, cantidad }
     const carrito = ref([]);
     const carritoAbierto = ref(false);
+    const pasoCheckout = ref('carrito'); // 'carrito' | 'pago' | 'confirmacion'
+    const metodoPagoSeleccionado = ref('yape');
+    const datosCliente = ref({ nombre: '', telefono: '' });
+    const copiadoReciente = ref('');
+    const procesandoPedido = ref(false);
+    const pedidoConfirmado = ref(null);
+
+    // Datos de pago de la tienda (reemplazar cuenta bancaria y titular por los reales)
+    const datosPago = {
+      yape: {
+        numero: '999 400 862',
+        numeroSinEspacios: '999400862',
+        titular: 'Kusi - Tienda de Peluches y Regalos'
+      },
+      plin: {
+        numero: '999 400 862',
+        numeroSinEspacios: '999400862',
+        titular: 'Kusi - Tienda de Peluches y Regalos'
+      },
+      transferencia: {
+        banco: 'BCP',
+        titular: 'Kusi - Tienda de Peluches y Regalos',
+        cuenta: '191-00000000-0-00',
+        cci: '00219100000000000000'
+      }
+    };
+
+    const NOMBRES_METODO_PAGO = {
+      yape: 'Yape',
+      plin: 'Plin',
+      transferencia: 'Transferencia Bancaria',
+      whatsapp: 'Coordinar por WhatsApp'
+    };
 
     // Carrusel / pasarela horizontal de "Nuestras Referencias"
     const referenciasViewport = ref(null);
@@ -326,48 +359,125 @@ createApp({
     );
 
     const abrirCarrito = () => {
+      if (pasoCheckout.value === 'confirmacion') {
+        pasoCheckout.value = 'carrito';
+      }
       carritoAbierto.value = true;
     };
 
     const cerrarCarrito = () => {
       carritoAbierto.value = false;
+      if (pasoCheckout.value === 'confirmacion') {
+        pasoCheckout.value = 'carrito';
+        pedidoConfirmado.value = null;
+      } else {
+        pasoCheckout.value = 'carrito';
+      }
     };
 
-    // Registra el pedido en el backend (si está disponible) y abre WhatsApp
-    const finalizarCompraWhatsApp = () => {
+    const irAPago = () => {
       if (carrito.value.length === 0) return;
+      pasoCheckout.value = 'pago';
+    };
+
+    const nombreMetodoPago = (metodo) => NOMBRES_METODO_PAGO[metodo] || 'Coordinar por WhatsApp';
+
+    let copiadoTimer = null;
+    const copiarDato = async (texto, etiqueta) => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(texto);
+        }
+        copiadoReciente.value = etiqueta;
+        if (copiadoTimer) clearTimeout(copiadoTimer);
+        copiadoTimer = setTimeout(() => {
+          copiadoReciente.value = '';
+        }, 1800);
+      } catch (_err) {
+        copiadoReciente.value = '';
+      }
+    };
+
+    const construirMensajeWhatsApp = (items, total, metodoPago, clienteNombre, pedidoId = null) => {
+      const lineasDetalle = items.map(item =>
+        `- ${item.nombre} x${item.cantidad} — S/ ${formatearPrecio(precioUnitario(item))} c/u`
+      );
+
+      const partes = [
+        '¡Hola! Quiero hacer un pedido desde Tienda de Peluches y Regalos:',
+        ''
+      ];
+      if (pedidoId) {
+        partes.push(`Código de pedido: ${pedidoId}`);
+      }
+      if (clienteNombre && clienteNombre !== 'Cliente Web') {
+        partes.push(`Cliente: ${clienteNombre}`);
+      }
+      partes.push(
+        'Detalle de mi pedido:',
+        ...lineasDetalle,
+        '',
+        `Total: S/ ${formatearPrecio(total)}`,
+        `Método de pago: ${nombreMetodoPago(metodoPago)}`
+      );
+      return partes.join('\n');
+    };
+
+    // Registra el pedido en el backend (si está disponible) y pasa a confirmación
+    const confirmarPedido = async () => {
+      if (carrito.value.length === 0 || procesandoPedido.value) return;
+      procesandoPedido.value = true;
+
+      const itemsSnapshot = carrito.value.map(item => ({ ...item }));
+      const totalSnapshot = totalCarrito.value;
+      const metodo = metodoPagoSeleccionado.value;
+      const clienteNombre = datosCliente.value.nombre || 'Cliente Web';
+      const telefono = datosCliente.value.telefono || null;
 
       const payloadPedido = {
-        clienteNombre: 'Cliente Web',
-        items: carrito.value.map(item => ({
+        clienteNombre,
+        telefono,
+        metodoPago: metodo,
+        items: itemsSnapshot.map(item => ({
           pelucheId: item.id,
           cantidad: item.cantidad
         }))
       };
 
-      fetch(`${API_URL}/pedidos`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payloadPedido),
-        keepalive: true
-      }).catch(() => {});
+      let pedidoId = null;
+      try {
+        const res = await fetch(`${API_URL}/pedidos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payloadPedido)
+        });
+        if (res.ok) {
+          const json = await res.json();
+          pedidoId = json?.data?.id || null;
+        }
+      } catch (_err) {
+        // Si el backend no está disponible, continuamos con el flujo local
+      } finally {
+        procesandoPedido.value = false;
+      }
 
-      // Cada línea solo lleva el precio unitario; el total general va una sola vez al final
-      const lineasDetalle = carrito.value.map(item =>
-        `- ${item.nombre} x${item.cantidad} — S/ ${formatearPrecio(precioUnitario(item))} c/u`
-      );
+      const mensaje = construirMensajeWhatsApp(itemsSnapshot, totalSnapshot, metodo, clienteNombre, pedidoId);
 
-      const mensaje = [
-        '¡Hola! Quiero hacer un pedido desde Tienda de Peluches y Regalos:',
-        '',
-        'Detalle de mi pedido:',
-        ...lineasDetalle,
-        '',
-        `Total: S/ ${formatearPrecio(totalCarrito.value)}`
-      ].join('\n');
+      pedidoConfirmado.value = {
+        id: pedidoId,
+        metodoPago: metodo,
+        total: totalSnapshot,
+        mensajeWhatsApp: mensaje
+      };
 
-      const urlWhatsApp = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
-      window.open(urlWhatsApp, '_blank');
+      carrito.value = [];
+      pasoCheckout.value = 'confirmacion';
+    };
+
+    const abrirWhatsAppPedido = () => {
+      if (!pedidoConfirmado.value?.mensajeWhatsApp) return;
+      const url = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(pedidoConfirmado.value.mensajeWhatsApp)}`;
+      window.open(url, '_blank');
     };
 
     // ---- Pasarela horizontal de referencias (auto-desplazamiento continuo) ----
@@ -439,9 +549,16 @@ createApp({
       calcularPrecioFinal,
       formatearPrecio,
       resetFiltros,
-      // Carrito
+      // Carrito y checkout
       carrito,
       carritoAbierto,
+      pasoCheckout,
+      metodoPagoSeleccionado,
+      datosCliente,
+      datosPago,
+      copiadoReciente,
+      procesandoPedido,
+      pedidoConfirmado,
       cantidadTotalCarrito,
       totalCarrito,
       agregarAlCarrito,
@@ -452,7 +569,11 @@ createApp({
       subtotalItem,
       abrirCarrito,
       cerrarCarrito,
-      finalizarCompraWhatsApp,
+      irAPago,
+      copiarDato,
+      nombreMetodoPago,
+      confirmarPedido,
+      abrirWhatsAppPedido,
       // Contacto / referencias
       urlWhatsApp,
       urlFacebook,

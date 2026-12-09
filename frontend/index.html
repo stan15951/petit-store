@@ -8,7 +8,7 @@
   <!-- Tipografía Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   
   <!-- Estilos propios -->
   <link rel="stylesheet" href="css/styles.css">
@@ -18,24 +18,69 @@
 </head>
 <body>
   <div id="app">
+    <!-- Barra superior promocional -->
+    <div class="top-announcement">
+      <span>✦ REGALA UN ABRAZO ✦</span>
+    </div>
+
     <!-- Encabezado / Barra de Navegación -->
     <header class="header">
       <div class="container header-container">
         <div class="logo">
+          <img src="img/kusi-logo.png" alt="Logo de Kusi" class="logo-img">
           <div>
             <h1>Kusi</h1>
             <p class="subtitle">Tienda de Peluches y Regalos</p>
           </div>
         </div>
+
+        <nav class="header-nav" aria-label="Navegación rápida de secciones">
+          <a
+            v-for="cat in categorias"
+            :key="'nav-' + cat"
+            href="#catalogo"
+            class="header-nav-link"
+            :class="{ active: categoriaSeleccionada === cat }"
+            @click="categoriaSeleccionada = cat">
+            {{ cat }}
+          </a>
+        </nav>
+
         <button class="cart-btn" @click="abrirCarrito" aria-label="Abrir carrito de compras">
-          <span class="cart-btn-label">🛒 Carrito</span>
+          <span class="cart-btn-label">🛍️ Carrito</span>
           <span v-if="cantidadTotalCarrito > 0" class="cart-count">{{ cantidadTotalCarrito }}</span>
         </button>
       </div>
     </header>
 
     <main class="container main-content">
-      <!-- Barra de Filtros / Secciones (Demuestra escalabilidad) -->
+      <!-- Banner Hero Editorial -->
+      <section class="hero-section" aria-label="Bienvenida a Kusi">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="hero-eyebrow-pill">PELUCHES Y REGALOS</span>
+            <h2 class="hero-title">Abrazos que<br>se quedan.</h2>
+            <p class="hero-subtitle">Peluches suaves y regalos para alegrarle el día a alguien especial.</p>
+            <a href="#catalogo" class="hero-cta-btn">Explorar el catálogo →</a>
+          </div>
+          <div class="hero-visual">
+            <span class="hero-sparkle hero-sparkle--top" aria-hidden="true">✦</span>
+            <span class="hero-sparkle hero-sparkle--bottom" aria-hidden="true">✦</span>
+            <div class="hero-image-frame">
+              <img src="https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=700&auto=format&fit=crop&q=80" alt="Oso de peluche Kusi ideal para regalo">
+              <span class="hero-gift-badge">IDEAL PARA REGALO</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Encabezado del Catálogo -->
+      <section id="catalogo" class="catalog-heading">
+        <p class="catalog-eyebrow">✦ EL CATÁLOGO DE KUSI</p>
+        <h2 class="catalog-title">Encuentra el regalo perfecto</h2>
+      </section>
+
+      <!-- Barra de Filtros / Secciones -->
       <section class="filters-section">
         <div class="categories-bar">
           <button 
@@ -70,9 +115,10 @@
       <!-- Cuadrícula del Catálogo -->
       <section v-else class="catalog-grid">
         <article 
-          v-for="peluche in peluchesFiltrados" 
+          v-for="(peluche, index) in peluchesFiltrados" 
           :key="peluche.id" 
-          class="card">
+          class="card"
+          :class="'card--pastel-' + (index % 3)">
           
           <!-- Imagen del producto (placeholder limpio si no tiene foto) -->
           <div class="card-image-wrap">
@@ -193,22 +239,49 @@
         </div>
         <p class="footer-copy">© 2026 Tienda de Peluches y Regalos · Kusi</p>
       </div>
+      <div class="footer-brand-bar">
+        <div class="container footer-brand-bar-inner">
+          <span class="footer-brand-name">Kusi</span>
+          <span class="footer-brand-tagline">PELUCHES Y REGALOS ✦ PARA ABRAZAR</span>
+        </div>
+      </div>
     </footer>
 
-    <!-- Panel / Modal del carrito de compras -->
+    <!-- Panel / Modal del carrito de compras y opciones de pago -->
     <div v-if="carritoAbierto" class="cart-overlay" @click.self="cerrarCarrito">
-      <div class="cart-panel" role="dialog" aria-label="Carrito de compras">
+      <div class="cart-panel" role="dialog" aria-label="Carrito de compras y pago">
         <div class="cart-panel-header">
-          <h2>🛒 Carrito de compras</h2>
-          <button class="cart-close-btn" @click="cerrarCarrito" aria-label="Cerrar carrito">✕</button>
+          <h2>
+            <template v-if="pasoCheckout === 'carrito'">🛒 Carrito de compras</template>
+            <template v-else-if="pasoCheckout === 'pago'">💳 Opciones de pago</template>
+            <template v-else>✅ Pedido confirmado</template>
+          </h2>
+          <button class="cart-close-btn" @click="cerrarCarrito" aria-label="Cerrar ventana">✕</button>
         </div>
 
-        <div v-if="carrito.length === 0" class="cart-empty">
+        <!-- Indicador de pasos cuando hay productos o se confirmó el pedido -->
+        <div v-if="carrito.length > 0 || pasoCheckout === 'confirmacion'" class="checkout-steps" aria-label="Progreso de compra">
+          <span class="checkout-step" :class="{ active: pasoCheckout === 'carrito', completed: pasoCheckout !== 'carrito' }">
+            1. Carrito
+          </span>
+          <span class="checkout-step-sep">›</span>
+          <span class="checkout-step" :class="{ active: pasoCheckout === 'pago', completed: pasoCheckout === 'confirmacion' }">
+            2. Pago
+          </span>
+          <span class="checkout-step-sep">›</span>
+          <span class="checkout-step" :class="{ active: pasoCheckout === 'confirmacion' }">
+            3. Listo
+          </span>
+        </div>
+
+        <!-- Estado vacío -->
+        <div v-if="carrito.length === 0 && pasoCheckout !== 'confirmacion'" class="cart-empty">
           <p>Tu carrito está vacío.</p>
           <button class="pill-btn active" @click="cerrarCarrito">Seguir comprando</button>
         </div>
 
-        <template v-else>
+        <!-- PASO 1: Resumen del carrito -->
+        <template v-else-if="pasoCheckout === 'carrito'">
           <div class="cart-items">
             <div v-for="item in carrito" :key="item.id" class="cart-item">
               <div class="cart-item-info">
@@ -235,10 +308,181 @@
               <span>Total:</span>
               <strong>S/ {{ formatearPrecio(totalCarrito) }}</strong>
             </div>
-            <button class="whatsapp-btn" @click="finalizarCompraWhatsApp">
-              💬 Finalizar compra por WhatsApp
+            <button class="primary-checkout-btn" @click="irAPago">
+              Confirmar y proceder al pago →
             </button>
-            <p class="cart-whatsapp-number">Tu pedido se enviará al WhatsApp de la tienda: <strong>+51 999400862</strong></p>
+            <button class="continue-btn" @click="cerrarCarrito">Seguir comprando</button>
+          </div>
+        </template>
+
+        <!-- PASO 2: Opciones de pago -->
+        <template v-else-if="pasoCheckout === 'pago'">
+          <div class="checkout-summary-box">
+            <div>
+              <span class="checkout-summary-label">Resumen de tu pedido</span>
+              <p class="checkout-summary-items">{{ cantidadTotalCarrito }} {{ cantidadTotalCarrito === 1 ? 'producto seleccionado' : 'productos seleccionados' }}</p>
+            </div>
+            <strong class="checkout-summary-total">S/ {{ formatearPrecio(totalCarrito) }}</strong>
+          </div>
+
+          <div class="checkout-customer-fields">
+            <div class="checkout-field">
+              <label for="cliente-nombre">Tu nombre (opcional)</label>
+              <input
+                id="cliente-nombre"
+                type="text"
+                v-model.trim="datosCliente.nombre"
+                placeholder="Ej. María Pérez"
+                maxlength="100">
+            </div>
+            <div class="checkout-field">
+              <label for="cliente-telefono">Teléfono / WhatsApp (opcional)</label>
+              <input
+                id="cliente-telefono"
+                type="tel"
+                v-model.trim="datosCliente.telefono"
+                placeholder="Ej. 999 400 862"
+                maxlength="20">
+            </div>
+          </div>
+
+          <p class="payment-section-title">Elige tu método de pago:</p>
+          <div class="payment-methods-grid">
+            <button
+              type="button"
+              class="payment-option-card"
+              :class="{ selected: metodoPagoSeleccionado === 'yape' }"
+              @click="metodoPagoSeleccionado = 'yape'">
+              <span class="payment-option-icon">💜</span>
+              <span class="payment-option-name">Yape</span>
+              <span class="payment-option-desc">Pago rápido</span>
+            </button>
+
+            <button
+              type="button"
+              class="payment-option-card"
+              :class="{ selected: metodoPagoSeleccionado === 'plin' }"
+              @click="metodoPagoSeleccionado = 'plin'">
+              <span class="payment-option-icon">💙</span>
+              <span class="payment-option-name">Plin</span>
+              <span class="payment-option-desc">Billetera digital</span>
+            </button>
+
+            <button
+              type="button"
+              class="payment-option-card"
+              :class="{ selected: metodoPagoSeleccionado === 'transferencia' }"
+              @click="metodoPagoSeleccionado = 'transferencia'">
+              <span class="payment-option-icon">🏦</span>
+              <span class="payment-option-name">Transferencia</span>
+              <span class="payment-option-desc">Cuenta bancaria</span>
+            </button>
+
+            <button
+              type="button"
+              class="payment-option-card"
+              :class="{ selected: metodoPagoSeleccionado === 'whatsapp' }"
+              @click="metodoPagoSeleccionado = 'whatsapp'">
+              <span class="payment-option-icon">💬</span>
+              <span class="payment-option-name">WhatsApp</span>
+              <span class="payment-option-desc">Coordinar pago</span>
+            </button>
+          </div>
+
+          <!-- Detalles del método seleccionado -->
+          <div class="payment-details-box">
+            <template v-if="metodoPagoSeleccionado === 'yape' || metodoPagoSeleccionado === 'plin'">
+              <p class="payment-details-heading">
+                Paga con {{ metodoPagoSeleccionado === 'yape' ? 'Yape' : 'Plin' }} al siguiente número:
+              </p>
+              <div class="payment-detail-row">
+                <div>
+                  <span class="payment-detail-label">Número celular</span>
+                  <strong class="payment-detail-value">{{ datosPago[metodoPagoSeleccionado].numero }}</strong>
+                </div>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  @click="copiarDato(datosPago[metodoPagoSeleccionado].numeroSinEspacios, metodoPagoSeleccionado)">
+                  {{ copiadoReciente === metodoPagoSeleccionado ? '¡Copiado!' : 'Copiar' }}
+                </button>
+              </div>
+              <p class="payment-detail-holder">Titular: <strong>{{ datosPago[metodoPagoSeleccionado].titular }}</strong></p>
+              <p class="payment-detail-hint">Luego de confirmar, podrás enviarnos la captura de tu pago por WhatsApp.</p>
+            </template>
+
+            <template v-else-if="metodoPagoSeleccionado === 'transferencia'">
+              <p class="payment-details-heading">Realiza tu transferencia bancaria:</p>
+              <p class="payment-detail-holder">
+                Banco: <strong>{{ datosPago.transferencia.banco }}</strong> · Titular: <strong>{{ datosPago.transferencia.titular }}</strong>
+              </p>
+              <div class="payment-detail-row">
+                <div>
+                  <span class="payment-detail-label">N° de Cuenta</span>
+                  <strong class="payment-detail-value">{{ datosPago.transferencia.cuenta }}</strong>
+                </div>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  @click="copiarDato(datosPago.transferencia.cuenta, 'cuenta')">
+                  {{ copiadoReciente === 'cuenta' ? '¡Copiado!' : 'Copiar' }}
+                </button>
+              </div>
+              <div class="payment-detail-row">
+                <div>
+                  <span class="payment-detail-label">CCI Interbancario</span>
+                  <strong class="payment-detail-value">{{ datosPago.transferencia.cci }}</strong>
+                </div>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  @click="copiarDato(datosPago.transferencia.cci, 'cci')">
+                  {{ copiadoReciente === 'cci' ? '¡Copiado!' : 'Copiar' }}
+                </button>
+              </div>
+              <p class="payment-detail-hint">Luego de confirmar, podrás enviarnos el comprobante por WhatsApp.</p>
+            </template>
+
+            <template v-else>
+              <p class="payment-details-heading">Coordinar pago por WhatsApp</p>
+              <p class="payment-detail-hint">
+                Confirmaremos tu pedido y coordinaremos el pago y entrega directamente por WhatsApp al <strong>+51 999400862</strong>.
+              </p>
+            </template>
+          </div>
+
+          <div class="cart-panel-footer">
+            <button
+              class="whatsapp-btn"
+              :disabled="procesandoPedido"
+              @click="confirmarPedido">
+              {{ procesandoPedido ? 'Registrando pedido...' : '✅ Confirmar pedido' }}
+            </button>
+            <button class="continue-btn" @click="pasoCheckout = 'carrito'">← Volver al carrito</button>
+          </div>
+        </template>
+
+        <!-- PASO 3: Confirmación -->
+        <template v-else>
+          <div class="checkout-success-box">
+            <div class="checkout-success-icon">🎉</div>
+            <h3>¡Pedido registrado con éxito!</h3>
+            <p v-if="pedidoConfirmado?.id" class="checkout-order-id">
+              Código de pedido: <strong>{{ pedidoConfirmado.id }}</strong>
+            </p>
+            <p class="checkout-success-meta">
+              Método elegido: <strong>{{ nombreMetodoPago(pedidoConfirmado?.metodoPago) }}</strong> ·
+              Total: <strong>S/ {{ formatearPrecio(pedidoConfirmado?.total) }}</strong>
+            </p>
+            <p class="checkout-success-hint">
+              Envía el detalle de tu pedido y tu constancia de pago por WhatsApp para agilizar la entrega.
+            </p>
+          </div>
+
+          <div class="cart-panel-footer">
+            <button class="whatsapp-btn" @click="abrirWhatsAppPedido">
+              💬 Enviar pedido / comprobante por WhatsApp
+            </button>
             <button class="continue-btn" @click="cerrarCarrito">Seguir comprando</button>
           </div>
         </template>

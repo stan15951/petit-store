@@ -9,6 +9,7 @@ class PedidoBuilder {
     this._id = null;
     this._clienteNombre = 'Cliente Web';
     this._telefono = null;
+    this._metodoPago = 'whatsapp';
     this._items = [];
   }
 
@@ -22,6 +23,13 @@ class PedidoBuilder {
       this._clienteNombre = nombre.trim();
     }
     this._telefono = telefono;
+    return this;
+  }
+
+  conMetodoPago(metodoPago = 'whatsapp') {
+    if (metodoPago && typeof metodoPago === 'string') {
+      this._metodoPago = metodoPago;
+    }
     return this;
   }
 
@@ -60,13 +68,22 @@ class PedidoBuilder {
       (item) => `- ${item.nombre} x${item.cantidad} — S/ ${item.precioUnitario.toFixed(2)} c/u`
     );
 
+    const etiquetasMetodo = {
+      yape: 'Yape',
+      plin: 'Plin',
+      transferencia: 'Transferencia Bancaria',
+      whatsapp: 'Coordinar por WhatsApp'
+    };
+    const etiquetaPago = etiquetasMetodo[this._metodoPago] || this._metodoPago;
+
     const mensajeWhatsApp = [
       '¡Hola! Quiero hacer un pedido desde Tienda de Peluches y Regalos:',
       '',
       'Detalle de mi pedido:',
       ...lineasDetalle,
       '',
-      `Total: S/ ${total.toFixed(2)}`
+      `Total: S/ ${total.toFixed(2)}`,
+      `Método de pago: ${etiquetaPago}`
     ].join('\n');
 
     return new Pedido({
