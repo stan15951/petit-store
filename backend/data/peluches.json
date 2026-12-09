@@ -79,7 +79,7 @@
     "nombre": "Peluche de Pingüino",
     "categoria": "Peluches",
     "descripcion": "Tierno peluche de Pingüino",
-    "precio": 35,
+    "precio": 35.00,
     "descuento": 0,
     "dimensiones": {
       "alto": "22",
@@ -94,7 +94,7 @@
     "nombre": "Peluche de Elefante",
     "categoria": "Peluches",
     "descripcion": "Peluche de Elefante Plomo",
-    "precio": 45,
+    "precio": 45.00,
     "descuento": 10,
     "dimensiones": {
       "alto": "29",
