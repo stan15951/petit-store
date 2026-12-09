@@ -172,36 +172,36 @@ createApp({
       },
       {
         id: 8,
-        nombre: "Regalo Nuevo 1",
+        nombre: "Arreglo en Caja",
         categoria: "Regalos",
-        descripcion: "",
-        precio: 0,
+        descripcion: "Arreglo con peluche y dulces en caja",
+        precio: 45.00,
         descuento: 0,
-        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
-        imagen: "",
-        stock: 0
+        dimensiones: { alto: "40", ancho: "30", profundidad: "10" },
+        imagen: "img/arreglo-caja.jpg",
+        stock: 1
       },
       {
         id: 9,
-        nombre: "Regalo Nuevo 2",
+        nombre: "Arreglo de Pareja",
         categoria: "Regalos",
-        descripcion: "",
-        precio: 0,
+        descripcion: "Arreglo con pareja de peluches de Stitch",
+        precio: 75.00,
         descuento: 0,
-        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
-        imagen: "",
-        stock: 0
+        dimensiones: { alto: "40", ancho: "35", profundidad: "8" },
+        imagen: "img/arreglo-pareja.jpg",
+        stock: 1
       },
       {
         id: 10,
-        nombre: "Regalo Nuevo 3",
+        nombre: "Arreglo Azul",
         categoria: "Regalos",
-        descripcion: "",
-        precio: 0,
-        descuento: 0,
-        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
-        imagen: "",
-        stock: 0
+        descripcion: "Arreglo Azul con Carrito y Golosinas",
+        precio: 50.00,
+        descuento: 10,
+        dimensiones: { alto: "50", ancho: "20", profundidad: "5" },
+        imagen: "img/Arreglo-Azul.jpg",
+        stock: 2
       },
       {
         id: 11,
