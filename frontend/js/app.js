@@ -29,10 +29,10 @@ createApp({
     // Colocar los archivos en frontend/img/ con estos nombres (ref-1.jpeg … ref-8.jpeg);
     // mientras una foto no exista, la interfaz muestra un placeholder limpio.
     const referencias = ref([
-      { src: 'img/ref-1.jpeg', alt: 'Foto de entrega real 1 realizada a un cliente', cargada: false },
-      { src: 'img/ref-2.jpeg', alt: 'Foto de entrega real 2 realizada a un cliente', cargada: false },
-      { src: 'img/ref-3.jpeg', alt: 'Foto de entrega real 3 realizada a un cliente', cargada: false },
-      { src: 'img/ref-4.jpeg', alt: 'Foto de entrega real 4 realizada a un cliente', cargada: false },
+      { src: 'img/Entrega-1.jpg', alt: 'Foto de entrega real 1 realizada a un cliente', cargada: true },
+      { src: 'img/entrega-2.jpg', alt: 'Foto de entrega real 2 realizada a un cliente', cargada: true },
+      { src: 'img/Entrega-3.jpg', alt: 'Foto de entrega real 3 realizada a un cliente', cargada: true },
+      { src: 'img/Entrega-4.jpg', alt: 'Foto de entrega real 4 realizada a un cliente', cargada: true },
       { src: 'img/ref-5.jpeg', alt: 'Foto de entrega real 5 realizada a un cliente', cargada: false },
       { src: 'img/ref-6.jpeg', alt: 'Foto de entrega real 6 realizada a un cliente', cargada: false },
       { src: 'img/ref-7.jpeg', alt: 'Foto de entrega real 7 realizada a un cliente', cargada: false },
