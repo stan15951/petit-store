@@ -116,26 +116,6 @@ h1, h2, h3, .logo h1, .hero-title, .catalog-title, .peluche-name, .footer-brand-
   color: var(--text-muted);
 }
 
-.header-nav {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.header-nav-link {
-  text-decoration: none;
-  color: var(--text-main);
-  font-family: 'Quicksand', sans-serif;
-  font-size: 0.92rem;
-  font-weight: 700;
-  transition: color 0.2s ease;
-}
-
-.header-nav-link:hover,
-.header-nav-link.active {
-  color: var(--primary);
-}
-
 /* Botón del carrito en el encabezado */
 .cart-btn {
   position: relative;
@@ -175,7 +155,100 @@ h1, h2, h3, .logo h1, .hero-title, .catalog-title, .peluche-name, .footer-brand-
 
 /* Main Content */
 .main-content {
-  padding: 26px 20px 36px;
+  padding: 22px 20px 36px;
+}
+
+/* Franja creativa de Promociones de Navidad */
+.christmas-promo-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 22px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #1b4332 0%, #24553f 55%, #1b4332 100%);
+  border: 1px solid rgba(247, 216, 124, 0.38);
+  box-shadow: 0 8px 20px rgba(27, 67, 50, 0.16);
+  color: #fdf6ec;
+  overflow: hidden;
+}
+
+.christmas-promo-banner::before {
+  content: '❄ ✦ ❄';
+  position: absolute;
+  right: 18%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.5rem;
+  color: rgba(247, 216, 124, 0.14);
+  letter-spacing: 14px;
+  pointer-events: none;
+}
+
+.christmas-promo-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.christmas-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--accent-yellow);
+  color: #1b4332;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  padding: 5px 12px;
+  border-radius: 30px;
+}
+
+.christmas-promo-text {
+  font-size: 0.94rem;
+  color: #fdf6ec;
+  line-height: 1.35;
+}
+
+.christmas-promo-text strong {
+  color: var(--accent-yellow);
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+}
+
+.christmas-promo-cta {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 30px;
+  background-color: rgba(253, 246, 236, 0.14);
+  border: 1px solid rgba(247, 216, 124, 0.55);
+  color: var(--accent-yellow);
+  text-decoration: none;
+  font-family: 'Quicksand', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.christmas-promo-cta:hover {
+  background-color: var(--accent-yellow);
+  color: #1b4332;
+  transform: translateY(-1px);
 }
 
 /* Banner Hero Editorial */
@@ -219,28 +292,7 @@ h1, h2, h3, .logo h1, .hero-title, .catalog-title, .peluche-name, .footer-brand-
   font-size: 1rem;
   color: var(--text-muted);
   max-width: 380px;
-  margin-bottom: 24px;
-}
-
-.hero-cta-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background-color: var(--primary);
-  color: #ffffff;
-  text-decoration: none;
-  font-family: 'Quicksand', sans-serif;
-  font-weight: 700;
-  font-size: 0.95rem;
-  padding: 12px 24px;
-  border-radius: 30px;
-  box-shadow: 0 6px 16px rgba(122, 34, 67, 0.25);
-  transition: background-color 0.2s ease, transform 0.15s ease;
-}
-
-.hero-cta-btn:hover {
-  background-color: var(--primary-hover);
-  transform: translateY(-2px);
+  margin-bottom: 0;
 }
 
 .hero-visual {
@@ -1409,13 +1461,18 @@ h1, h2, h3, .logo h1, .hero-title, .catalog-title, .peluche-name, .footer-brand-
 }
 
 @media (max-width: 640px) {
-  .header-nav {
-    order: 3;
-    width: 100%;
+  .christmas-promo-banner {
+    padding: 14px 16px;
     justify-content: center;
-    gap: 18px;
-    padding-top: 6px;
-    border-top: 1px dashed var(--border-color);
+    text-align: center;
+  }
+
+  .christmas-promo-banner::before {
+    display: none;
+  }
+
+  .christmas-promo-content {
+    justify-content: center;
   }
 
   .checkout-customer-fields,
