@@ -34,18 +34,6 @@
           </div>
         </div>
 
-        <nav class="header-nav" aria-label="Navegación rápida de secciones">
-          <a
-            v-for="cat in categorias"
-            :key="'nav-' + cat"
-            href="#catalogo"
-            class="header-nav-link"
-            :class="{ active: categoriaSeleccionada === cat }"
-            @click="categoriaSeleccionada = cat">
-            {{ cat }}
-          </a>
-        </nav>
-
         <button class="cart-btn" @click="abrirCarrito" aria-label="Abrir carrito de compras">
           <span class="cart-btn-label">🛍️ Carrito</span>
           <span v-if="cantidadTotalCarrito > 0" class="cart-count">{{ cantidadTotalCarrito }}</span>
@@ -54,6 +42,22 @@
     </header>
 
     <main class="container main-content">
+      <!-- Franja creativa de Promociones de Navidad -->
+      <section class="christmas-promo-banner" aria-label="Promociones de Navidad">
+        <div class="christmas-promo-content">
+          <span class="christmas-promo-badge">🎄 ESPECIAL NAVIDAD</span>
+          <p class="christmas-promo-text">
+            <strong>¡Ofertas navideñas en Kusi!</strong> Descubre descuentos especiales en coronas y regalos para sorprender esta Navidad.
+          </p>
+        </div>
+        <a
+          href="#catalogo"
+          class="christmas-promo-cta"
+          @click="categoriaSeleccionada = 'Navidad'; soloDescuentos = true">
+          ✨ Ver ofertas de Navidad →
+        </a>
+      </section>
+
       <!-- Banner Hero Editorial -->
       <section class="hero-section" aria-label="Bienvenida a Kusi">
         <div class="hero-card">
@@ -61,7 +65,6 @@
             <span class="hero-eyebrow-pill">PELUCHES Y REGALOS</span>
             <h2 class="hero-title">Abrazos que<br>se quedan.</h2>
             <p class="hero-subtitle">Peluches suaves y regalos para alegrarle el día a alguien especial.</p>
-            <a href="#catalogo" class="hero-cta-btn">Explorar el catálogo →</a>
           </div>
           <div class="hero-visual">
             <span class="hero-sparkle hero-sparkle--top" aria-hidden="true">✦</span>
