@@ -68,3 +68,7 @@ npm run test:coverage
 # Con k6 instalado:
 # k6 run ../perf/load-test.js
 ```
+
+## 4. Documentación de Agilidad, DORA y Sustentación
+- [Evidencias de Agilidad y Métricas DORA](docs/AGILIDAD_Y_DORA.md)
+- [Guion y Checklist de Sustentación Final](docs/SUSTENTACION_FINAL.md)
