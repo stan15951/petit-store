@@ -15,6 +15,18 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
   const router = express.Router();
 
   // Rate limiting explícito sobre rutas API y rutas protegidas (Sem. 10 / CodeQL)
+  const readLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: process.env.NODE_ENV === 'test' ? 10000 : (Number(process.env.RATE_LIMIT_READ_MAX) || 3000),
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      code: 'RATE_LIMIT_EXCEEDED',
+      message: 'Demasiadas consultas al catálogo. Intenta nuevamente en un minuto.'
+    }
+  });
+
   const apiLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: process.env.NODE_ENV === 'test' ? 10000 : (Number(process.env.RATE_LIMIT_MAX) || 120),
@@ -92,7 +104,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
   });
 
   // ---- Catálogo (Público lectura + Admin escritura) ----
-  router.get('/api/peluches', apiLimiter, async (req, res, next) => {
+  router.get('/api/peluches', readLimiter, async (req, res, next) => {
     try {
       const { categoria, conDescuento } = req.query;
       const data = await withSpan('Catalogo.ListarPeluches', { categoria: categoria || 'todas' }, () =>
@@ -104,7 +116,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
     }
   });
 
-  router.get('/api/peluches/:id', apiLimiter, async (req, res, next) => {
+  router.get('/api/peluches/:id', readLimiter, async (req, res, next) => {
     try {
       const data = await withSpan('Catalogo.ObtenerPorId', { id: req.params.id }, () =>
         catalogoFacade.obtenerPeluchePorId(req.params.id)
@@ -133,7 +145,7 @@ function createApiRouter({ catalogoFacade, pelucheRepository, eventPublisher }) 
     }
   );
 
-  router.get('/api/categorias', apiLimiter, async (_req, res, next) => {
+  router.get('/api/categorias', readLimiter, async (_req, res, next) => {
     try {
       const data = await catalogoFacade.listarCategorias();
       res.json({ success: true, data });
