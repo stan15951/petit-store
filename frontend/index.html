@@ -8,7 +8,7 @@
   <!-- Tipografía Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   
   <!-- Estilos propios -->
   <link rel="stylesheet" href="css/styles.css">
@@ -18,24 +18,72 @@
 </head>
 <body>
   <div id="app">
+    <!-- Barra superior promocional -->
+    <div class="top-announcement">
+      <span>✦ REGALA UN ABRAZO ✦</span>
+    </div>
+
     <!-- Encabezado / Barra de Navegación -->
     <header class="header">
       <div class="container header-container">
         <div class="logo">
+          <img src="img/kusi-logo.png" alt="Logo de Kusi" class="logo-img">
           <div>
             <h1>Kusi</h1>
             <p class="subtitle">Tienda de Peluches y Regalos</p>
           </div>
         </div>
+
         <button class="cart-btn" @click="abrirCarrito" aria-label="Abrir carrito de compras">
-          <span class="cart-btn-label">🛒 Carrito</span>
+          <span class="cart-btn-label">🛍️ Carrito</span>
           <span v-if="cantidadTotalCarrito > 0" class="cart-count">{{ cantidadTotalCarrito }}</span>
         </button>
       </div>
     </header>
 
     <main class="container main-content">
-      <!-- Barra de Filtros / Secciones (Demuestra escalabilidad) -->
+      <!-- Franja creativa de Promociones de Navidad -->
+      <section class="christmas-promo-banner" aria-label="Promociones de Navidad">
+        <div class="christmas-promo-content">
+          <span class="christmas-promo-badge">🎄 ESPECIAL NAVIDAD</span>
+          <p class="christmas-promo-text">
+            <strong>¡Ofertas navideñas en Kusi!</strong> Descubre descuentos especiales en coronas y regalos para sorprender esta Navidad.
+          </p>
+        </div>
+        <a
+          href="#catalogo"
+          class="christmas-promo-cta"
+          @click="categoriaSeleccionada = 'Navidad'; soloDescuentos = true">
+          ✨ Ver ofertas de Navidad →
+        </a>
+      </section>
+
+      <!-- Banner Hero Editorial -->
+      <section class="hero-section" aria-label="Bienvenida a Kusi">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="hero-eyebrow-pill">PELUCHES Y REGALOS</span>
+            <h2 class="hero-title">Abrazos que<br>se quedan.</h2>
+            <p class="hero-subtitle">Peluches suaves y regalos para alegrarle el día a alguien especial.</p>
+          </div>
+          <div class="hero-visual">
+            <span class="hero-sparkle hero-sparkle--top" aria-hidden="true">✦</span>
+            <span class="hero-sparkle hero-sparkle--bottom" aria-hidden="true">✦</span>
+            <div class="hero-image-frame">
+              <img src="https://images.unsplash.com/photo-1559454403-b8fb88521f11?w=700&auto=format&fit=crop&q=80" alt="Oso de peluche Kusi ideal para regalo">
+              <span class="hero-gift-badge">IDEAL PARA REGALO</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Encabezado del Catálogo -->
+      <section id="catalogo" class="catalog-heading">
+        <p class="catalog-eyebrow">✦ EL CATÁLOGO DE KUSI</p>
+        <h2 class="catalog-title">Encuentra el regalo perfecto</h2>
+      </section>
+
+      <!-- Barra de Filtros / Secciones -->
       <section class="filters-section">
         <div class="categories-bar">
           <button 
@@ -70,9 +118,10 @@
       <!-- Cuadrícula del Catálogo -->
       <section v-else class="catalog-grid">
         <article 
-          v-for="peluche in peluchesFiltrados" 
+          v-for="(peluche, index) in peluchesFiltrados" 
           :key="peluche.id" 
-          class="card">
+          class="card"
+          :class="'card--pastel-' + (index % 3)">
           
           <!-- Imagen del producto (placeholder limpio si no tiene foto) -->
           <div class="card-image-wrap">
@@ -192,6 +241,12 @@
           </a>
         </div>
         <p class="footer-copy">© 2026 Tienda de Peluches y Regalos · Kusi</p>
+      </div>
+      <div class="footer-brand-bar">
+        <div class="container footer-brand-bar-inner">
+          <span class="footer-brand-name">Kusi</span>
+          <span class="footer-brand-tagline">PELUCHES Y REGALOS ✦ PARA ABRAZAR</span>
+        </div>
       </div>
     </footer>
 
