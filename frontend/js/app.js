@@ -194,14 +194,14 @@ createApp({
       },
       {
         id: 13,
-        nombre: "Artículo Navidad 3",
+        nombre: "Nomo",
         categoria: "Navidad",
-        descripcion: "",
-        precio: 0,
-        descuento: 0,
-        dimensiones: { alto: "0", ancho: "0", profundidad: "0" },
-        imagen: "",
-        stock: 0
+        descripcion: "Nomo para decorar la casa",
+        precio: 20,
+        descuento: 10,
+        dimensiones: { alto: "15", ancho: "7", profundidad: "5" },
+        imagen: "img/nomo.jpeg",
+        stock: 2
       }
     ];
 
