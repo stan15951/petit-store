@@ -19,6 +19,7 @@ const pelucheCreateSchema = z.object({
 const pedidoCreateSchema = z.object({
   clienteNombre: z.string().trim().min(2).max(100).optional().default('Cliente Web'),
   telefono: z.string().trim().max(20).optional().nullable(),
+  metodoPago: z.enum(['yape', 'plin', 'transferencia', 'whatsapp']).optional().default('whatsapp'),
   items: z.array(
     z.object({
       pelucheId: z.number().int().positive(),
