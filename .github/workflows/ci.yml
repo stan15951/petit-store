@@ -1,0 +1,71 @@
+name: CI/CD - Kusi Petit Store (IS-388)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    name: Lint, Pruebas Unitarias e Integración
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: backend
+        run: npm ci
+
+      - name: Análisis estático (ESLint)
+        working-directory: backend
+        run: npm run lint
+
+      - name: Ejecutar pruebas con cobertura
+        working-directory: backend
+        run: npm run test:coverage
+
+  security-sast:
+    name: Escaneo de Seguridad y Auditoría (SAST)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Auditoría de vulnerabilidades npm
+        working-directory: backend
+        run: npm audit --audit-level=high || true
+
+      - name: Análisis estático CodeQL (JavaScript)
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+
+      - name: Finalizar análisis CodeQL
+        uses: github/codeql-action/analyze@v3
+
+  docker-build:
+    name: Construcción de Imagen Docker Multi-Stage
+    needs: [lint-and-test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Build de imagen Docker
+        run: docker build -t kusi-petit-store:ci .
